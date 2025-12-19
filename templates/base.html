@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{% block title %}Reading List{% endblock %} | PaperStack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/paperstack.css') }}">
+</head>
+<body>
+<nav class="nav">
+	<div class="nav-left">
+		<a class="nav-brand" href="{{ url_for('index') }}">📚 PaperStack</a>
+	</div>
+	<div class="nav-right">
+		{% if current_user %}
+			<span class="nav-user">👤 {{ current_user.username }}</span>
+			<a class="btn btn-primary btn-small" href="{{ url_for('book_form') }}">+ Add Book</a>
+			<a class="btn btn-danger btn-small" href="{{ url_for('logout') }}">Logout</a>
+		{% else %}
+			<a class="btn btn-primary" href="{{ url_for('login') }}">Login</a>
+			<a class="btn btn-ghost" href="{{ url_for('register') }}">Register</a>
+		{% endif %}
+	</div>
+</nav>
+
+<div class="container">
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+	{% for cat, msg in messages %}
+		<div class="message message-{{ cat }}">{{ msg }}</div>
+	{% endfor %}
+{% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}My Reading List{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1 class="hero-title">📚 My Reading List</h1>
+    <a href="{{ url_for('book_form') }}" class="btn btn-primary">+ Add New Book</a>
+</div>
+
+<div class="filter-bar">
+    <form method="get" class="filter-form">
+        <div class="form-group">
+            <label>Search</label>
+            <input type="text" name="q" placeholder="Search titles, authors, notes..." value="{{ q or '' }}">
+        </div>
+        <div class="form-group">
+            <label>Status</label>
+            <select name="status">
+                <option value="">All Books</option>
+                <option value="unread" {% if status == 'unread' %}selected{% endif %}>Unread</option>
+                <option value="reading" {% if status == 'reading' %}selected{% endif %}>Reading</option>
+                <option value="read" {% if status == 'read' %}selected{% endif %}>Read</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Tag</label>
+            <input type="text" name="tag" placeholder="Filter by tag" value="{{ tag or '' }}">
+        </div>
+        <div class="form-group">
+            <label>&nbsp;</label>
+            <button type="submit" class="btn btn-primary">🔍 Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="book-grid">
+    {% for book in books %}
+        <div class="book-card">
+            <div class="book-header">
+                <h3 class="book-title">{{ book.title }}</h3>
+                <span class="status-badge status-{{ book.status }}">{{ book.status }}</span>
+            </div>
+            
+            <p class="book-author">by {{ book.author or 'Unknown Author' }}</p>
+            
+            {% if book.tags %}
+            <div class="book-tags">
+                {% for tag in book.tags %}
+                <span class="tag">{{ tag }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="book-meta">
+                <span>⭐ {{ book.rating or 0 }}/5</span>
+                {% if book.progress %}
+                <span>📖 {{ book.progress }}%</span>
+                {% endif %}
+            </div>
+            
+            <div class="book-actions">
+                <a href="{{ url_for('view_book', book_id=book._id) }}" class="btn btn-small btn-primary">View</a>
+                <a href="{{ url_for('book_form', book_id=book._id) }}" class="btn btn-small btn-ghost">Edit</a>
+                <a href="{{ url_for('delete_book', book_id=book._id) }}" class="btn btn-small btn-danger" onclick="return confirm('Delete this book?')">Delete</a>
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📚</div>
+            <p class="empty-state-text">No books found. Start building your reading list!</p>
+            <a href="{{ url_for('book_form') }}" class="btn btn-primary">Add Your First Book</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<div class="detail-container">
+  <div class="detail-header">
+    <div class="flex-between">
+      <h1 style="margin:0">{{ book.title }}</h1>
+      <span class="status-badge status-{{ book.status }}">{{ book.status }}</span>
+    </div>
+    <p class="book-author" style="margin-top:var(--space-sm)">by {{ book.author or 'Unknown Author' }}</p>
+  </div>
+  
+  <div class="detail-grid">
+    <div class="info-card">
+      <h3>📊 Book Info</h3>
+      <div class="info-row">
+        <span class="info-label">Rating</span>
+        <span class="info-value">⭐ {{ book.rating or 0 }}/5</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Progress</span>
+        <span class="info-value">{{ book.progress or 0 }}%</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Status</span>
+        <span class="info-value">{{ book.status }}</span>
+      </div>
+      {% if book.tags %}
+      <div class="info-row" style="border:none;flex-direction:column;align-items:flex-start">
+        <span class="info-label">Tags</span>
+        <div class="book-tags" style="margin-top:var(--space-sm)">
+          {% for t in book.tags %}<span class="tag">{{ t }}</span>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    
+    <div class="info-card">
+      <h3>📝 Personal Notes</h3>
+      <div class="notes-section">
+        {{ book.notes or 'No notes added yet.' }}
+      </div>
+    </div>
+  </div>
+  
+  <div class="action-bar">
+    <form action="{{ url_for('toggle_read', book_id=book._id) }}" method="post">
+      <button type="submit" class="btn btn-primary">🔄 Toggle Status</button>
+    </form>
+    
+    <form action="{{ url_for('rate_book', book_id=book._id) }}" method="post" class="flex gap-sm">
+      <input name="rating" type="number" min="0" max="5" value="{{ book.rating or 0 }}" style="width:80px">
+      <button type="submit" class="btn btn-warning">⭐ Update Rating</button>
+    </form>
+    
+    <a href="{{ url_for('book_form', book_id=book._id) }}" class="btn btn-primary">✏️ Edit</a>
+    <a href="{{ url_for('delete_book', book_id=book._id) }}" class="btn btn-danger" onclick="return confirm('Delete this book?')">🗑️ Delete</a>
+    <a href="{{ url_for('index') }}" class="btn btn-ghost">← Back</a>
+  </div>
+
+  {% if recs %}
+  <div class="recommendations">
+    <h3>🔖 You Might Also Like</h3>
+    <p class="text-muted" style="margin-bottom:var(--space-lg)">Based on similar tags</p>
+    <div class="rec-list">
+      {% for r in recs %}
+        <a href="{{ url_for('view_book', book_id=r._id) }}" class="rec-item">
+          <div>
+            <div class="rec-title">{{ r.title }}</div>
+            <div class="rec-author">by {{ r.author or 'Unknown' }}</div>
+          </div>
+          <span>→</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
